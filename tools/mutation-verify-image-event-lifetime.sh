@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # FP-57 mutants. Each arm must make its gate FAIL and name the defect.
-#   A  source: ImageEventBinding::update dispatches onLoadStart without EventEmitter::DispatchMutex
-#      (the pre-fix code)                         -> ci-image-event-lifetime: TSan race, both sides named
+#   A  source: ImageEventBinding::update holds EventEmitter::DispatchMutex around onLoadStart again
+#      (the pre-RN-0.86.3 guard; dispatchEvent now takes it) -> ci-image-event-lifetime: the probe
+#      self-deadlocks and is killed by its timeout
 #   B  ci-perf on the ASan binary WITHOUT RNI_BUDGETS_FUNCTIONAL_ONLY -> PERF_FAIL over budget; the same
 #      run WITH the switch passes, so the switch (not luck) is what makes the sanitizer suite pass
 #   C  the switch on a non-sanitizer binary (ci-perf, ci-memory-budget, ci-prewarm,
@@ -32,14 +33,14 @@ open(p, "w").write(s.replace(a, r))
 EOF
 }
 
-echo "== A: onLoadStart without DispatchMutex"
+echo "== A: onLoadStart under our own DispatchMutex (self-deadlock)"
 mutate engine/scenegraph/ImageEvents.cpp \
-  '  Dispatch([&] { emitter->onLoadStart(); });' \
-  '  emitter->onLoadStart();  // MUTANT A: no DispatchMutex'
+  '  emitter->onLoadStart();' \
+  '  { std::lock_guard<std::mutex> l(react::EventEmitter::DispatchMutex()); emitter->onLoadStart(); }  // MUTANT A'
 bash tools/ci-image-event-lifetime.sh > "$LOG/A.log" 2>&1; rc=$?
 restore
-[ "$rc" != 0 ] || { tail -5 "$LOG/A.log"; die "arm A SURVIVED: the unguarded dispatch passed"; }
-grep -q 'dispatch in ImageEventBinding::update=yes vs EventEmitter::setEnabled in teardown=yes' "$LOG/A.log" \
+[ "$rc" != 0 ] || { tail -5 "$LOG/A.log"; die "arm A SURVIVED: the double-locked dispatch passed"; }
+grep -qE '^IMAGE_EVENT_LIFETIME_FAIL: [a-z]+-1 exited rc=(124|137)$' "$LOG/A.log" \
   || { tail -12 "$LOG/A.log"; die "arm A failed for the wrong reason"; }
 echo "killed A: $(grep -m1 '^IMAGE_EVENT_LIFETIME_FAIL' "$LOG/A.log" | cut -c1-200)"
 killed=$((killed + 1))
