@@ -236,7 +236,7 @@ const PHASES = {
     c('DefaultTurboModules delegation (performance.now)', g.defaults,
       "performance is vended by RN's OWN DefaultTurboModules, not by our registry — this probe is the delegation assertion");
     c('Platform.constants come from the native module', g.platformConstants,
-      `expected reactNativeVersion.minor === ${g.platformConstants.expectMinor}, which is the RN pin the ENGINE was compiled against — ` +
+      `expected reactNativeVersion.minor === ${g.platformConstants.expectMinor} and .patch === the bundled RN release, which is the RN pin the ENGINE was compiled against — ` +
       `the shim returned {} for two phases while the module answered correctly`);
 
     // The alert must have reached NATIVE, not just resolved in JS. The pixel

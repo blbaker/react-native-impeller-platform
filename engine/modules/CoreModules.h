@@ -17,6 +17,7 @@
 
 #include <FBReactNativeSpecJSI.h>
 #include "base/GpuAvailability.h"
+#include <cxxreact/ReactNativeVersion.h>
 #include <react/bridging/Bridging.h>
 
 #include <cstdio>
@@ -71,11 +72,18 @@ class PlatformConstantsModule
     constants.setProperty(rt, "isTesting", false);
     constants.setProperty(rt, "isDisableAnimations", false);
 
+    // From the generated header of the ReactCommon we compile, so the version
+    // follows the engine/rn pin instead of a literal an RN bump leaves behind.
+    const auto& rn = facebook::react::ReactNativeVersion;
     jsi::Object version(rt);
-    version.setProperty(rt, "major", 0);
-    version.setProperty(rt, "minor", 86);
-    version.setProperty(rt, "patch", 2);
-    version.setProperty(rt, "prerelease", jsi::Value::null());
+    version.setProperty(rt, "major", rn.Major);
+    version.setProperty(rt, "minor", rn.Minor);
+    version.setProperty(rt, "patch", rn.Patch);
+    version.setProperty(
+        rt, "prerelease",
+        rn.Prerelease.empty()
+            ? jsi::Value::null()
+            : jsi::Value(jsi::String::createFromUtf8(rt, std::string(rn.Prerelease))));
     constants.setProperty(rt, "reactNativeVersion", version);
 
     constants.setProperty(rt, "forceTouchAvailable", false);
