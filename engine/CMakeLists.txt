@@ -876,23 +876,18 @@ elseif(APPLE)
   # libraries do not have to sit beside the binary for the loader to find
   # them, but they DO have to ship, and their install names have to be fixed.
   #
-  # ⛔ HERMES BUILDS A FRAMEWORK ON macOS, AND THE FRAMEWORK MUST NOT SHIP.
-  # The artifact is lib/hermesvm.framework/Versions/Current/hermesvm; there is no
-  # libhermesvm.dylib in the Hermes build tree. A framework's top-level entries
-  # are symlinks, and `npm pack` drops symlinks, so 0.1.0 shipped a framework
-  # that no .app could sign. Install the framework's BINARY as a flat
-  # libhermesvm.dylib instead; cmake/StageDarwinEngine.cmake repoints
-  # rn-impeller at it and explains the failure in full.
-  install(FILES "${HERMES_BUILD}/lib/hermesvm.framework/Versions/Current/hermesvm"
-          DESTINATION bin RENAME libhermesvm.dylib COMPONENT engine)
+  # Hermes V1 builds a flat libhermesvm.dylib unless HERMES_BUILD_APPLE_FRAMEWORK
+  # is ON. Keep it OFF: a framework must not ship (cmake/StageDarwinEngine.cmake
+  # explains why).
   install(FILES
+    "${HERMES_BUILD}/lib/libhermesvm.dylib"
     "${IMPELLER_RUNTIME}"
     "${ANGLE_DIR}/libEGL.dylib"
     "${ANGLE_DIR}/libGLESv2.dylib"
     "${ANGLE_DIR}/LICENSE.electron"
     DESTINATION bin COMPONENT engine)
 
-  # Install names to @rpath, Hermes repointed, everything re-signed.
+  # Install names to @rpath, everything re-signed.
   # Runs after the FILES rules above: install rules run in declaration order.
   install(SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/StageDarwinEngine.cmake"
           COMPONENT engine)
