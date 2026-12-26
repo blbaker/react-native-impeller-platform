@@ -41,6 +41,18 @@ case "$DESC" in
   *) echo "hermes-build: FAIL: $SRC is at '$DESC', expected $VER (RN pins $TAG)" >&2; exit 1 ;;
 esac
 
+# MSVC has no __builtin_expect. Hermes V1 calls it directly in static_h.h, next
+# to its own SH_LIKELY, which expands to the same builtin on GCC and Clang and
+# to the plain expression elsewhere. A missing anchor fails here, not in cl.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    H="$SRC/include/hermes/VM/static_h.h"
+    sed -i -E 's/__builtin_expect\((sh_tryfast_f64_to_i(32|64)\(d, fast\)), 1\)/SH_LIKELY(\1)/' "$H"
+    if [ "$(grep -c 'SH_LIKELY(sh_tryfast_f64_to_i' "$H")" != 2 ] || grep -q '__builtin_expect' "$H"; then
+      echo "hermes-build: FAIL: the MSVC patch no longer matches $H" >&2; exit 1
+    fi ;;
+esac
+
 # HERMES_ENABLE_DEBUGGER=ON is required for the CDP inspector later (P6-class
 # work). It is set now because turning it on afterwards means a full rebuild.
 cmake -S "$SRC" -B "$BUILD" -G Ninja \

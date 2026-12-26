@@ -69,9 +69,9 @@ GLFW_VERSION="${GLFW_VERSION:-3.4}"
   git clone -q --depth 1 --branch "$GLFW_VERSION" https://github.com/glfw/glfw.git engine/third_party/glfw
 }
 
-# Hermes at the tag React Native pins. hermesvm is a STATIC library under MSVC,
-# so the guard looks for the .lib, not a DLL.
-if [ -z "$(find engine/third_party/hermes-build -name 'hermesvm.lib' 2>/dev/null | head -1)" ] \
+# Hermes at the tag React Native pins. The engine links the static hermesvm_a
+# under MSVC (see engine/CMakeLists.txt), so the guard looks for that .lib.
+if [ -z "$(find engine/third_party/hermes-build -name 'hermesvm_a.lib' 2>/dev/null | head -1)" ] \
    || [ ! -f engine/third_party/hermes/API/hermes/hermes.h ]; then
   bash tools/hermes-build.sh
 fi

@@ -685,13 +685,15 @@ target_include_directories(rn-impeller SYSTEM PRIVATE
   "${HERMES_SRC}/public"
   "${HERMES_BUILD}/gen"
 )
-# Expect per-target output-directory DRIFT between platforms: the same target
-# lands in lib/ as a shared object on Linux and in API/hermes/ as a static lib
-# under MSVC. Search both unconditionally rather than #if-ing them — a link
-# directory that does not exist is harmless, and a shared list is one the
-# working platform keeps exercising.
-find_library(HERMESVM_LIB NAMES hermesvm
-             PATHS "${HERMES_BUILD}/lib" "${HERMES_BUILD}/API/hermes"
+# Under MSVC Hermes V1 builds hermesvm as a DLL that exports nothing (its
+# --whole-archive flags are GNU ld's), so Windows links the static hermesvm_a.
+if(WIN32)
+  set(_hermesvm hermesvm_a)
+else()
+  set(_hermesvm hermesvm)
+endif()
+find_library(HERMESVM_LIB NAMES ${_hermesvm}
+             PATHS "${HERMES_BUILD}/lib"
              NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
 
 target_link_libraries(rn-impeller PRIVATE
@@ -710,29 +712,26 @@ include(${CMAKE_SOURCE_DIR}/cmake/SceneGraphTests.cmake)
 
 # ⛔ SHARED-vs-STATIC IS A PACKAGING DIFFERENCE, AND IT LEAKS INTO OUR LINK LINE.
 # `hermesvm` is a SHARED library on Linux — libhermesvm.so has already absorbed
-# its 20-odd sibling archives, so linking it alone resolves everything. Under
-# MSVC the same target is a STATIC lib, which absorbs nothing, and the engine
-# fails with 219 unresolved hermes::vm / llvh symbols that appear nowhere in our
-# source.
+# its sibling archives, so linking it alone resolves everything. The static
+# hermesvm_a that MSVC links leaves some of them out, and the engine then fails
+# with unresolved hermes / llvh symbols that appear nowhere in our source.
 #
 # The fix is NOT to hand-write the missing archives from the error text — that
 # reverse-engineers a dependency graph CMake already generated correctly. This
 # list is read out of Hermes' OWN build files, from the link line of a binary
 # that links the same target we do:
 #
-#   grep -n "LINK_LIBRARIES = .*hermesvm.lib" hermes-win-build/build.ninja
-#   -> bin\hdb.exe (build.ninja:9394), order preserved below, dedup'd.
+#   grep -n "LINK_LIBRARIES = .*hermesvm_a.lib" hermes-build/build.ninja
+#   -> bin\hdb.exe, order preserved below.
 #
 # Re-derive with that command after any Hermes bump; do not edit by hand.
-# `winmm` (hermesPlatform timers), `icuuc`/`icuin` (-DUSE_WIN10_ICU) are on that
-# same line and are NOT optional — they are Hermes' own system deps, not ours.
+# `icuuc`/`icuin` (-DUSE_WIN10_ICU) are on that same line and are NOT optional:
+# they are Hermes' own system deps, not ours. `winmm` is one too, but not on
+# that line: hdb never links the sampling profiler, whose timer needs it.
 if(WIN32)
   set(HERMES_WIN_ARCHIVES
-    LLVHSupport jsi hermesVMRuntime hermesADT hermesPlatform
-    hermesInternalBytecode hermesHBCBackend hermesInst hermesPublic
-    hermesBackend hermesFrontend hermesFrontEndDefs hermesOptimizer
-    hermesSourceMap hermesParser hermesAST hermesRegex hermesSupport
-    dtoa hermesPlatformUnicode LLVHDemangle)
+    jsi hermesParser hermesAST hermesSupport boost_context hermesRegex
+    hermesPlatformUnicode dtoa LLVHSupport LLVHDemangle)
   file(GLOB_RECURSE _all_hermes_libs "${HERMES_BUILD}/*.lib")
   foreach(_a IN LISTS HERMES_WIN_ARCHIVES)
     # ONE recursive walk, filtered per name — each archive sits in its own
@@ -751,7 +750,7 @@ if(WIN32)
     if(NOT _lib)
       message(FATAL_ERROR
         "Hermes archive ${_a}.lib not found under ${HERMES_BUILD}. "
-        "Re-derive the list: grep 'LINK_LIBRARIES = .*hermesvm.lib' build.ninja")
+        "Re-derive the list: grep 'LINK_LIBRARIES = .*hermesvm_a.lib' build.ninja")
     endif()
     target_link_libraries(rn-impeller PRIVATE "${_lib}")
   endforeach()
@@ -833,7 +832,7 @@ if(WIN32)
   # installed even though nothing links it: WinGLSurface LoadLibrary's it by
   # bare name, which resolves from the executable's directory first.
   #
-  # hermesvm is a STATIC lib under MSVC (see the find_library note above), so
+  # Hermes is linked statically under MSVC (see the find_library note above), so
   # unlike Linux there is no hermesvm runtime file to stage.
   install(FILES
     "${IMPELLER_RUNTIME}"
