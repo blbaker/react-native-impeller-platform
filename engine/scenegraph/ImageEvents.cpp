@@ -36,14 +36,8 @@ namespace {
 
 // FP-57: EventEmitter::dispatchEvent copies eventTarget_, which ShadowTree::tryCommit resets
 // (setMounted -> setEnabled(false)) under EventEmitter::DispatchMutex() on whichever thread
-// commits; RN documents that mutex as the guard (EventEmitter.h, EventTarget.h). Every image
-// event dispatch takes it: the mount-thread onLoadStart and the IO-thread completions.
-// dispatchEvent only enqueues (EventQueue mutex, async beat), so it never re-enters the lock.
-template <typename F>
-void Dispatch(F&& dispatch) {
-  std::lock_guard<std::mutex> lock(react::EventEmitter::DispatchMutex());
-  dispatch();
-}
+// commits. Since RN 0.86.3 dispatchEvent takes that mutex itself for the copy, so the image
+// events call the emitter bare: holding the (non-recursive) mutex here would self-deadlock.
 
 class LoadObserver final : public react::ImageResponseObserver {
  public:
@@ -61,20 +55,16 @@ class LoadObserver final : public react::ImageResponseObserver {
       // FP-16: the source size, not the (box-sized) decode
       loaded.size = {(react::Float)d->srcWidth, (react::Float)d->srcHeight};
     }
-    Dispatch([&] {
-      emitter_->onLoad(loaded);
-      emitter_->onLoadEnd();
-    });
+    emitter_->onLoad(loaded);
+    emitter_->onLoadEnd();
     sink_->fire();
   }
 
   void didReceiveFailure(const react::ImageLoadError& error) const override {
     react::ImageErrorInfo info;
     if (auto e = std::static_pointer_cast<const react::ImageErrorInfo>(error.getError())) info = *e;
-    Dispatch([&] {
-      emitter_->onError(info);
-      emitter_->onLoadEnd();
-    });
+    emitter_->onError(info);
+    emitter_->onLoadEnd();
     sink_->fire();
   }
 
@@ -108,7 +98,7 @@ void ImageEventBinding::update(const react::ShadowView& view,
   coordinator_ = coordinator;
   observer_ = std::make_shared<LoadObserver>(emitter, request.getImageSource(), sink);
   image_event_probe::BeforeLoadStart();
-  Dispatch([&] { emitter->onLoadStart(); });
+  emitter->onLoadStart();
   // Fires inline when the request already finished (local and cached sources).
   coordinator_->addObserver(observer_);
 }

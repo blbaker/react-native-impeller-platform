@@ -60,7 +60,7 @@
   },
 
   "platformConstants": {
-    "_comment": "Platform.constants must come FROM the PlatformConstants TurboModule, not from a JS literal. The shim returned {} until P4 while the native module answered correctly — Platform.Version read 0 and nothing indicated the two were unconnected. Asserts the RN version the ENGINE reports (its compiled-in pin), which a JS-side fake could not know.",
+    "_comment": "Platform.constants must come FROM the PlatformConstants TurboModule, not from a JS literal. The shim returned {} until P4 while the native module answered correctly — Platform.Version read 0 and nothing indicated the two were unconnected. Asserts the RN version the ENGINE reports (its compiled-in pin), which a JS-side fake could not know, and that its patch equals the bundled RN release (the base app installs the same pin).",
     "x": 260, "y": 100,
     "probe": [290, 130],
     "expect": [0, 68, 136],

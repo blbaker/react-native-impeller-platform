@@ -11,6 +11,8 @@
 # documents that the mutex guards it (EventEmitter.h setEnabled, EventTarget.h enabled_);
 # ImageEvents dispatched without it. A copy racing a reset is a use-after-free of the
 # EventTarget control block, so this is a lifetime bug, not only a TSan finding.
+# Since RN 0.86.3 dispatchEvent takes DispatchMutex for that copy itself, and ImageEvents
+# must not take it again: the mutex is not recursive, so the probe would deadlock.
 #
 # A random-timing repro is a flake, so the engine has a probe (RNI_TEST_IMAGE_EVENT_STALL_MS,
 # scenegraph/ImageEvents.cpp): once the windowed loop runs, the first JS-thread mount asks the

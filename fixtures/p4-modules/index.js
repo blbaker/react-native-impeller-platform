@@ -30,6 +30,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import {version as jsReactNativeVersion} from 'react-native/Libraries/Core/ReactNativeVersion';
 import geometry from './fixture.json';
 
 const {
@@ -112,11 +113,15 @@ function Fixture() {
   // --- Platform.constants must come FROM the native module ------------------
   // Asserting the RN minor the ENGINE was compiled against: a JS-side fake
   // could not know it, and the shim returned {} for two phases while the
-  // native module answered correctly.
+  // native module answered correctly. The patch must equal the bundled JS
+  // release: the base app installs the engine's own pin, so a native version
+  // that lags the pin after an RN bump fails here.
   let platformConstantsOk = false;
   try {
+    const nativeVersion = Platform.constants?.reactNativeVersion;
     platformConstantsOk =
-      Platform.constants?.reactNativeVersion?.minor === platformConstants.expectMinor;
+      nativeVersion?.minor === platformConstants.expectMinor &&
+      nativeVersion?.patch === jsReactNativeVersion.patch;
   } catch (e) {
     platformConstantsOk = false;
   }
