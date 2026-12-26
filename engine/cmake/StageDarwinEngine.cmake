@@ -57,7 +57,7 @@ foreach(_lib libEGL.dylib libGLESv2.dylib libimpeller.dylib libhermesvm.dylib)
 endforeach()
 
 # rn-impeller links Hermes by the framework's install name, which Hermes'
-# build decides (today @rpath/hermesvm.framework/Versions/0/hermesvm). Read it
+# build decides (today @rpath/hermesvm.framework/Versions/1/hermesvm). Read it
 # from the binary rather than hardcoding it: install_name_tool -change is a
 # silent no-op when the old name is absent, and the result would only fail at
 # dyld on a consumer's machine.

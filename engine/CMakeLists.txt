@@ -877,13 +877,13 @@ elseif(APPLE)
   # them, but they DO have to ship, and their install names have to be fixed.
   #
   # ⛔ HERMES BUILDS A FRAMEWORK ON macOS, AND THE FRAMEWORK MUST NOT SHIP.
-  # The artifact is lib/hermesvm.framework/Versions/0/hermesvm; there is no
+  # The artifact is lib/hermesvm.framework/Versions/Current/hermesvm; there is no
   # libhermesvm.dylib in the Hermes build tree. A framework's top-level entries
   # are symlinks, and `npm pack` drops symlinks, so 0.1.0 shipped a framework
   # that no .app could sign. Install the framework's BINARY as a flat
   # libhermesvm.dylib instead; cmake/StageDarwinEngine.cmake repoints
   # rn-impeller at it and explains the failure in full.
-  install(FILES "${HERMES_BUILD}/lib/hermesvm.framework/Versions/0/hermesvm"
+  install(FILES "${HERMES_BUILD}/lib/hermesvm.framework/Versions/Current/hermesvm"
           DESTINATION bin RENAME libhermesvm.dylib COMPONENT engine)
   install(FILES
     "${IMPELLER_RUNTIME}"

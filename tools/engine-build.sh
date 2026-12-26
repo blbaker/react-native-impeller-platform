@@ -170,13 +170,13 @@ fi
 # ⛔ AND THE LIBRARY PATH IS PER-HOST — MEASURED, NOT GUESSED.
 # I predicted macOS would emit libhermesvm.dylib. It does not: Hermes' CMake
 # builds a macOS FRAMEWORK BUNDLE, so the artifact is
-#   hermes-build/lib/hermesvm.framework/Versions/0/hermesvm
+#   hermes-build/lib/hermesvm.framework/Versions/Current/hermesvm
 # with no .dylib anywhere. Either wrong answer (.so or .dylib) is never
 # satisfied on a Mac, so hermes-build.sh would rerun on EVERY invocation —
 # turning a one-time 40-minute compile into a permanent one, while still
 # "working". Verified by listing the tree after the first real Mac build.
 case "$(uname -s)" in
-  Darwin) HERMES_VM="engine/third_party/hermes-build/lib/hermesvm.framework/Versions/0/hermesvm" ;;
+  Darwin) HERMES_VM="engine/third_party/hermes-build/lib/hermesvm.framework/Versions/Current/hermesvm" ;;
   *)      HERMES_VM="engine/third_party/hermes-build/lib/libhermesvm.so" ;;
 esac
 [ -f "${HERMES_VM}" ] \
