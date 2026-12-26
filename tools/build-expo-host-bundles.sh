@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild the committed expo-host bundles (fixtures/expo-host/prebuilt/).
 #
-# The fixture IS the Mac's probe (package.json pins expo 57.0.27, RN 0.86.3,
+# The fixture is the Mac's probe moved to newer pins (package.json: expo 58.1.5, RN 0.87.1,
 # React 19.2.3; index.js/App.js/metro.config.js verbatim), installed fresh from
 # npm with react-native-impeller-platform packed from THIS tree, so the bundles
 # carry the shims this checkout ships. Two entries:

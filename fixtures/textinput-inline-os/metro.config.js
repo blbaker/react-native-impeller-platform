@@ -1,5 +1,5 @@
 // ENG-01d probe app. Mirrors a consumer app's metro.config.js:
-// withNativewind(withImpeller(getDefaultConfig())) on Expo 57 + NativeWind 5.
+// withNativewind(withImpeller(getDefaultConfig())) on Expo 58 + NativeWind 5.
 // tools/build-textinput-inline-os-bundles.sh drives the arms with env vars:
 //   RNI_NO_IMPELLER=1      no withImpeller at all (the bundler still has to
 //                          accept the platform name, so only that is added)

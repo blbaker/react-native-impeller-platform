@@ -17,8 +17,6 @@ class ImpellerFeatureFlags
   // this is true; otherwise promise jobs route through a setImmediate fallback
   // that plain bundles do not have, and microtask-vs-timer ordering is wrong.
   bool enableBridgelessArchitecture() override { return true; }
-  // Live Fabric — gates the renderer's transaction-mounting paths.
-  bool enableFabricRenderer() override { return true; }
   // ENG-06. Selects RN's C++ NativeAnimated engine (renderer/animated/), which
   // this engine links, over the ObjC/Java TurboModule this platform does not
   // have. With this TRUE, JS's shouldUseTurboAnimatedModule() returns false and

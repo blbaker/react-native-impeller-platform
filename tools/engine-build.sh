@@ -137,7 +137,7 @@ fi
 
 # ⛔ ORDER IS LOAD-BEARING: THE RN PIN INSTALLS BEFORE HERMES BUILDS.
 # hermes-build.sh reads the Hermes tag from
-# engine/rn/node_modules/react-native/sdks/.hermesversion — deriving it from RN
+# engine/rn/node_modules/react-native/sdks/.hermesv1version — deriving it from RN
 # rather than hardcoding it is deliberate (an RN bump carries its own Hermes
 # bump). So the install is a PREREQUISITE of the Hermes build, not a peer.
 #
@@ -167,16 +167,11 @@ fi
 # Testing both halves makes this self-healing regardless of what a cache
 # restored: whatever is missing, hermes-build.sh runs and supplies it.
 #
-# ⛔ AND THE LIBRARY PATH IS PER-HOST — MEASURED, NOT GUESSED.
-# I predicted macOS would emit libhermesvm.dylib. It does not: Hermes' CMake
-# builds a macOS FRAMEWORK BUNDLE, so the artifact is
-#   hermes-build/lib/hermesvm.framework/Versions/0/hermesvm
-# with no .dylib anywhere. Either wrong answer (.so or .dylib) is never
-# satisfied on a Mac, so hermes-build.sh would rerun on EVERY invocation —
-# turning a one-time 40-minute compile into a permanent one, while still
-# "working". Verified by listing the tree after the first real Mac build.
+# The library name is per-host. A wrong one is never satisfied, so
+# hermes-build.sh would rerun on EVERY invocation while still "working".
+# Hermes V1 links lib/libhermesvm.dylib on macOS; before V1 it was a framework.
 case "$(uname -s)" in
-  Darwin) HERMES_VM="engine/third_party/hermes-build/lib/hermesvm.framework/Versions/0/hermesvm" ;;
+  Darwin) HERMES_VM="engine/third_party/hermes-build/lib/libhermesvm.dylib" ;;
   *)      HERMES_VM="engine/third_party/hermes-build/lib/libhermesvm.so" ;;
 esac
 [ -f "${HERMES_VM}" ] \

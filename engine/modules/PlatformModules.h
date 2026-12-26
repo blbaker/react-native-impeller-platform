@@ -57,8 +57,8 @@ namespace jsi = facebook::jsi;
 struct AppearanceState {
   std::mutex mutex;
   std::string colorScheme{"light"};
-  // ENG-17: the host's own scheme (--color-scheme), what 'unspecified' returns
-  // to. An app override never changes it.
+  // ENG-17: the host's own scheme (--color-scheme), what 'auto' and
+  // 'unspecified' return to. An app override never changes it.
   std::string systemScheme{"light"};
   bool appOverride{false};  // Appearance.setColorScheme('light'|'dark') is active
 
@@ -84,13 +84,15 @@ struct AppearanceState {
     publishScheme();
     return true;
   }
-  // ENG-17: an app override (Appearance.setColorScheme). 'unspecified' drops
-  // the override and goes back to the system scheme. Returns true when the
-  // EFFECTIVE scheme changed; `effective` gets the new value either way.
+  // ENG-17: an app override (Appearance.setColorScheme). 'auto' (RN 0.87's
+  // name for the deprecated 'unspecified') drops the override and goes back to
+  // the system scheme. Returns true when the EFFECTIVE scheme changed;
+  // `effective` gets the new value either way.
   bool override(const std::string& requested, std::string& effective) {
     std::lock_guard<std::mutex> lock(mutex);
-    effective = requested == "unspecified" ? systemScheme : requested;
-    appOverride = requested != "unspecified";
+    const bool reset = requested == "auto" || requested == "unspecified";
+    effective = reset ? systemScheme : requested;
+    appOverride = !reset;
     if (effective == colorScheme) return false;
     colorScheme = effective;
     publishScheme();
@@ -114,7 +116,7 @@ class AppearanceModule
   // RN's Appearance.js treats null as "no preference" and falls back to
   // 'light'. We always have a value, so it is always returned — a null here
   // would be indistinguishable from the module being absent.
-  std::optional<jsi::String> getColorScheme(jsi::Runtime& rt) {
+  jsi::String getColorScheme(jsi::Runtime& rt) {
     return jsi::String::createFromUtf8(rt, state_->get());
   }
 

@@ -289,7 +289,8 @@ for (const {name, methods} of manifest) {
     // reachable DevSettings methods as unreachable on this gate's first run.
     // A guard's own false POSITIVE is the cheap failure; the same class of
     // error in the other direction is a guard that can never go red.
-    const re = new RegExp(`^\\s*\\+?${m}\\??\\s*[(:]`, 'm');
+    // RN 0.87's specs spell the read-only marker `readonly name`, older ones `+name`.
+    const re = new RegExp(`^\\s*(?:\\+|readonly\\s+)?${m}\\??\\s*[(:]`, 'm');
     if (!re.test(spec)) {
       fails.push(`LAYER2: native method ${name}.${m}() is not declared in the SHIPPED spec ${rel} — unreachable from JS`);
     }

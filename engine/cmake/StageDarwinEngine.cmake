@@ -18,7 +18,7 @@ function(_stage_run)
 endfunction()
 
 # ⛔ HERMES SHIPS AS A PLAIN DYLIB, NOT AS hermesvm.framework.
-# Hermes' CMake builds a versioned framework on macOS. Its Versions/Current,
+# Before V1, Hermes' CMake built a versioned framework on macOS. Its Versions/Current,
 # hermesvm and Resources entries are SYMLINKS, and `npm pack` drops symlinks
 # without a warning. 0.1.0 shipped the framework that way. dyld still loaded
 # Versions/0/hermesvm through @rpath, so the engine ran, but codesign of any
@@ -29,8 +29,8 @@ endfunction()
 #
 # A flat libhermesvm.dylib beside rn-impeller is what libimpeller and ANGLE
 # already are. It survives npm pack, and an .app that embeds bin/ signs and
-# passes `codesign --verify --deep --strict`. CMakeLists.txt installs the
-# framework's binary under that name; this script repoints rn-impeller at it.
+# passes `codesign --verify --deep --strict`. Hermes V1 builds that file
+# itself, with install name @rpath/libhermesvm.dylib; the check below proves it.
 # tools/ci-engine-pack.sh checks the packed result.
 
 # ⛔ REWRITE THE INSTALL NAMES, OR THE PACKAGE ONLY RUNS FROM ITS OWN bin/.
@@ -56,27 +56,10 @@ foreach(_lib libEGL.dylib libGLESv2.dylib libimpeller.dylib libhermesvm.dylib)
   _stage_run(install_name_tool -id "@rpath/${_lib}" "${_bin}/${_lib}")
 endforeach()
 
-# rn-impeller links Hermes by the framework's install name, which Hermes'
-# build decides (today @rpath/hermesvm.framework/Versions/0/hermesvm). Read it
-# from the binary rather than hardcoding it: install_name_tool -change is a
-# silent no-op when the old name is absent, and the result would only fail at
-# dyld on a consumer's machine.
-execute_process(COMMAND otool -L "${_bin}/rn-impeller"
-                OUTPUT_VARIABLE _deps RESULT_VARIABLE _rc)
-if(NOT _rc EQUAL 0)
-  message(FATAL_ERROR "stage-darwin: otool -L rn-impeller failed (rc=${_rc})")
-endif()
-string(REGEX MATCH "[^\t\n ]*hermesvm\\.framework/[^\t\n ]*" _hermes_ref "${_deps}")
-if(NOT _hermes_ref)
-  message(FATAL_ERROR
-    "stage-darwin: rn-impeller has no hermesvm.framework reference to repoint. "
-    "otool -L said:\n${_deps}")
-endif()
 _stage_run(install_name_tool
   -change "./libEGL.dylib"      "@rpath/libEGL.dylib"
   -change "./libGLESv2.dylib"   "@rpath/libGLESv2.dylib"
   -change "./libimpeller.dylib" "@rpath/libimpeller.dylib"
-  -change "${_hermes_ref}"      "@rpath/libhermesvm.dylib"
   "${_bin}/rn-impeller")
 # libGLESv2 references libEGL by the same relative name.
 _stage_run(install_name_tool

@@ -12,7 +12,7 @@ Native app and run the app on your desktop.
 Make sure that your machine meets the following requirements:
 
 - Node.js 20 or later is installed.
-- Your app uses React Native 0.86.0 or later.
+- Your app uses React Native 0.87.0 or later.
 - Your computer runs Linux on x64, macOS on Apple silicon (arm64), or
   Windows on x64.
 

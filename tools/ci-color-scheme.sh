@@ -15,6 +15,7 @@
 #   B. then setColorScheme('unspecified'): back to the system's dark.
 #      getColorScheme() reads dark (not the literal 'unspecified'), the
 #      subscriber re-renders dark, the box paints DARK.
+#   B2. the same with 'auto' (RN 0.87's replacement for 'unspecified').
 #   C. setColorScheme('light') when the system is already light: no event and
 #      no extra render (iOS sends no trait change when nothing changes).
 #
@@ -98,10 +99,18 @@ grep -q 'ENG17 set unspecified get=dark$' "$WORK/b.log" \
 c="$(box b)"; [ "$c" = "DARK" ] || fail "B: box painted $c after 'unspecified', want DARK"
 echo "   OK B: renders '$(renders b)', box DARK"
 
+echo "== B2. setColorScheme('auto') goes back to the system's dark =="
+render b2 Eng17Auto dark
+grep -q 'ENG17 set auto get=dark$' "$WORK/b2.log" \
+  || fail "B2: getColorScheme() after 'auto' read '$(sed -n -E 's/.*ENG17 set auto get=([a-z]+)$/\1/p' "$WORK/b2.log")', want dark (the system scheme)"
+[ "$(renders b2)" = "dark light dark" ] || fail "B2: subscriber renders were '$(renders b2)', want 'dark light dark'"
+c="$(box b2)"; [ "$c" = "DARK" ] || fail "B2: box painted $c after 'auto', want DARK"
+echo "   OK B2: renders '$(renders b2)', box DARK"
+
 echo "== C. setting the scheme it already has sends nothing =="
 render c Eng17ColorScheme light
 grep -q '^rn-impeller: appearance_changed' "$WORK/c.log" && fail "C: appearanceChanged emitted for a no-op set (light -> light)"
 [ "$(renders c)" = "light" ] || fail "C: subscriber renders were '$(renders c)', want one 'light'"
 echo "   OK C: no event, one render"
 
-echo "COLOR_SCHEME_GATE_PASS (setColorScheme re-renders useColorScheme; 'unspecified' returns to the system; no-op sends nothing)"
+echo "COLOR_SCHEME_GATE_PASS (setColorScheme re-renders useColorScheme; 'unspecified' and 'auto' return to the system; no-op sends nothing)"

@@ -64,7 +64,7 @@
     "x": 260, "y": 100,
     "probe": [290, 130],
     "expect": [0, 68, 136],
-    "expectMinor": 86
+    "expectMinor": 87
   },
 
   "text": {

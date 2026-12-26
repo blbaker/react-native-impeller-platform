@@ -36,7 +36,9 @@ set(CMAKE_ASM_COMPILER_TARGET ${_triple})
 # trees pick it up.
 set(CMAKE_C_COMPILER_EXTERNAL_TOOLCHAIN "${RNI_ARM64_SYSROOT}/usr")
 set(CMAKE_CXX_COMPILER_EXTERNAL_TOOLCHAIN "${RNI_ARM64_SYSROOT}/usr")
-set(CMAKE_ASM_COMPILER_EXTERNAL_TOOLCHAIN "${RNI_ARM64_SYSROOT}/usr")
+# Not for ASM: CMake does not detect the assembler's version, so it passes the
+# pre-3.4 spelling `-gcc-toolchain`, which clang rejects. Hermes V1's boost
+# context sources are the first .S files here, and they need no GCC install.
 find_program(_rni_llvm_ar NAMES llvm-ar llvm-ar-18 PATHS /usr/lib/llvm-18/bin REQUIRED)
 find_program(_rni_llvm_ranlib NAMES llvm-ranlib llvm-ranlib-18 PATHS /usr/lib/llvm-18/bin REQUIRED)
 find_program(_rni_llvm_strip NAMES llvm-strip llvm-strip-18 PATHS /usr/lib/llvm-18/bin REQUIRED)

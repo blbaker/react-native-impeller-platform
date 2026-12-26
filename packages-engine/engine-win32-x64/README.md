@@ -18,4 +18,4 @@ mismatch because the engine C ABI is not stable across versions.
 
 Impeller SDK pin: `114eb184d66d7ca136d89eb8ec09f61aff265062`
 ANGLE pin: `v43.3.0`
-React Native (ReactCommon) pin: `0.86.2`
+React Native (ReactCommon) pin: `0.87.1`

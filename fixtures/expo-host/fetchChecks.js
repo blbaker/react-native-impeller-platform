@@ -34,8 +34,8 @@ export function checkConstants(check) {
 
 // The NativeResponse streaming contract FetchResponse.body is built on:
 // startStreaming() resolves null, then didReceiveResponseData chunks and
-// didComplete. Driven directly because this runtime has no global
-// ReadableStream (response.body throws "Property 'ReadableStream' doesn't exist").
+// didComplete. Driven directly so a failure here names the native side, not
+// the ReadableStream polyfill on top of it.
 function readStream(res) {
   return new Promise((resolve, reject) => {
     let chunks = 0;

@@ -6,7 +6,7 @@
 #   bash tools/hermes-build-ios.sh        (on linux: RNI_MAC_HOST=<ssh host> runs it on a Mac)
 #
 # Same tag rule as tools/hermes-build.sh: the tag RN pins
-# (engine/rn/node_modules/react-native/sdks/.hermesversion), verified against
+# (engine/rn/node_modules/react-native/sdks/.hermesv1version), verified against
 # the checkout. Built with Hermes's OWN Apple packaging functions
 # (utils/build-apple-framework.sh: build_host_hermesc + build_apple_framework),
 # the path RN's hermes-engine pod takes (docs/eng/ios-platform.md).
@@ -26,8 +26,8 @@ cd "$ROOT"
 say() { echo "[hermes-build-ios] $*"; }
 die() { say "FAIL: $*" >&2; exit 1; }
 RN="$ROOT/engine/rn/node_modules/react-native"
-[ -f "$RN/sdks/.hermesversion" ] || die "$RN not installed (engine/rn npm install)"
-TAG="$(cat "$RN/sdks/.hermesversion")"
+[ -f "$RN/sdks/.hermesv1version" ] || die "$RN not installed (engine/rn npm install)"
+TAG="$(cat "$RN/sdks/.hermesv1version")"
 VER="${TAG#hermes-}"
 SRC="$ROOT/engine/third_party/hermes"
 DEST="$ROOT/engine/third_party/hermes-ios"

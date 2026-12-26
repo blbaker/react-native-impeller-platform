@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild fixtures/fp41-backdrop/prebuilt/fp41-backdrop.bundle (FP-41, expo-blur).
-# Same recipe as build-expo-host-bundles.sh: the fixture's package.json (expo 57.0.27 +
+# Same recipe as build-expo-host-bundles.sh: the fixture's package.json (expo 58.1.5 +
 # expo-blur) installed fresh with react-native-impeller-platform packed from THIS tree, bundled
 # with the expo metro config + impeller shims. Needs node + network.
 set -euo pipefail
