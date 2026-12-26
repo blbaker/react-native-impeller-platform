@@ -22,13 +22,13 @@ set(reactcommon_SRC
   ${RC}/cxxreact/JSBigString.cpp
   ${RC}/cxxreact/JSBundleType.cpp
   ${RC}/cxxreact/JSExecutor.cpp
-  ${RC}/cxxreact/JSIndexedRAMBundle.cpp
   ${RC}/cxxreact/MethodCall.cpp
   ${RC}/cxxreact/ModuleRegistry.cpp
   ${RC}/cxxreact/NativeToJsBridge.cpp
   ${RC}/cxxreact/RAMBundleRegistry.cpp
   ${RC}/cxxreact/ReactMarker.cpp
   # jserrorhandler
+  ${RC}/jserrorhandler/ErrorUtils.cpp
   ${RC}/jserrorhandler/JsErrorHandler.cpp
   ${RC}/jserrorhandler/StackTraceParser.cpp
   # jsitooling — JSRuntime factory/bindings, required by react/runtime

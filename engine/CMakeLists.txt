@@ -675,7 +675,11 @@ endif()
 rni_compile_flags(rn-impeller EXCEPTIONS RTTI NO_DEPRECATED FORCE_INCLUDE cstdint)
 
 # Hermes. hermesvm carries JSI compiled in.
+# RN's jsi/ goes first, as in reactcommon_core: Hermes bundles its own copy, and
+# its hermes-interfaces.h lacks IEventLoopControl, which RN 0.87's
+# RuntimeScheduler.h derives from. jsi.h itself is the same in both.
 target_include_directories(rn-impeller SYSTEM PRIVATE
+  "${REACT_COMMON}/jsi"
   "${HERMES_SRC}/API"
   "${HERMES_SRC}/API/jsi"
   "${HERMES_SRC}/public"
