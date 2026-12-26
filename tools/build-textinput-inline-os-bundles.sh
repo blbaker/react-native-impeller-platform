@@ -2,7 +2,7 @@
 # Build the ENG-01d TextInput bundles (fixtures/textinput-inline-os/prebuilt/).
 #
 # The fixture is a consumer app's probe screen in a copy of that app's Metro
-# shape: Expo 57.0.27, RN 0.86.3, NativeWind 5.0.0-rc.0, and
+# shape: Expo 58.1.5, RN 0.87.1, NativeWind 5.0.0-rc.0, and
 # withNativewind(withImpeller(getDefaultConfig())). react-native-impeller-platform
 # is packed from CORE_DIR (default: this tree's package/), so the bundles carry
 # the shims this checkout ships. All bundles are --dev false, the mode where

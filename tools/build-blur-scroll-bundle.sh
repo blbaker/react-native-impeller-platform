@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild fixtures/blur-scroll/prebuilt/blur-scroll.bundle (blur over moving content, expo-blur).
-# Same recipe as build-expo-host-bundles.sh: the fixture's package.json (expo 57.0.27 +
+# Same recipe as build-expo-host-bundles.sh: the fixture's package.json (expo 58.1.5 +
 # expo-blur) installed fresh with react-native-impeller-platform packed from THIS tree, bundled
 # with the expo metro config + impeller shims. Needs node + network.
 set -euo pipefail

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # FP-41 gate: expo-blur <BlurView> blurs what is BEHIND it (SaveLayer backdrop filter).
 #
-# fixtures/fp41-backdrop (committed prebuilt bundle, expo 57 + expo-blur, node-free), headless
+# fixtures/fp41-backdrop (committed prebuilt bundle, expo 58 + expo-blur, node-free), headless
 # 400x300 at --supersample-rnsvg 0 and 4. Each supersample renders Fp41Backdrop and Fp41NoBlur
 # (same tree, no BlurViews). tools/backdrop_check.py then asserts, per supersample:
 #   blurred  colour sd inside the dark blur view and inside the light one in a scrolled ScrollView
