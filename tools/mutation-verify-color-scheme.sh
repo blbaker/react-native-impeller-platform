@@ -5,6 +5,7 @@
 #   M2 the payload key is wrong (not colorScheme)         -> A
 #   M3 'unspecified' is stored literally                  -> B
 #   M4 the event is sent even when nothing changed        -> C
+#   M5 'auto' is stored literally                         -> B2
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -55,13 +56,17 @@ mutate "$PM" '                      prefs.setProperty(rt2, "colorScheme",' \
              '                      prefs.setProperty(rt2, "scheme",  // MUTANT M2'
 run_mutant "M2 payload key is not colorScheme" "A: "
 
-mutate "$PM" '    effective = requested == "unspecified" ? systemScheme : requested;' \
-             '    effective = requested;  // MUTANT M3'
+mutate "$PM" 'requested == "auto" || requested == "unspecified";' \
+             'requested == "auto";  // MUTANT M3'
 run_mutant "M3 unspecified stored literally" "B: "
 
 mutate "$PM" '    if (effective == colorScheme) return false;' \
              '    // MUTANT M4: no change check'
 run_mutant "M4 event sent on a no-op set" "C: "
+
+mutate "$PM" 'requested == "auto" || requested == "unspecified";' \
+             'requested == "unspecified";  // MUTANT M5'
+run_mutant "M5 auto stored literally" "B2: "
 
 echo
 if [ "$PASS" -eq "$TOTAL" ]; then
