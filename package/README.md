@@ -159,7 +159,7 @@ requirement, not a convention. Never pin an engine package with `^` or `~`;
 ## Requirements
 
 - Node.js >= 20
-- React Native >= 0.86 (peer dependency)
+- React Native >= 0.87 (peer dependency)
 
 ## License
 

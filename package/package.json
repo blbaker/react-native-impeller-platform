@@ -38,7 +38,7 @@
     "test": "node src/selftest.js"
   },
   "peerDependencies": {
-    "react-native": ">=0.86.0"
+    "react-native": ">=0.87.0"
   },
   "optionalDependencies": {
     "@blbaker/react-native-impeller-platform-engine-darwin-arm64": "0.10.0",

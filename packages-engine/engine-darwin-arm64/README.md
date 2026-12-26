@@ -7,4 +7,4 @@ Version is locked in step with `react-native-impeller-platform`; the resolver re
 mismatch because the engine C ABI is not stable across versions.
 
 Impeller SDK pin: `114eb184d66d7ca136d89eb8ec09f61aff265062`
-React Native (ReactCommon) pin: `0.86.2`
+React Native (ReactCommon) pin: `0.87.1`
