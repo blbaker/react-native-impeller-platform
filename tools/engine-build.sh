@@ -137,7 +137,7 @@ fi
 
 # ⛔ ORDER IS LOAD-BEARING: THE RN PIN INSTALLS BEFORE HERMES BUILDS.
 # hermes-build.sh reads the Hermes tag from
-# engine/rn/node_modules/react-native/sdks/.hermesversion — deriving it from RN
+# engine/rn/node_modules/react-native/sdks/.hermesv1version — deriving it from RN
 # rather than hardcoding it is deliberate (an RN bump carries its own Hermes
 # bump). So the install is a PREREQUISITE of the Hermes build, not a peer.
 #
